@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BigScary.Probe</AssemblyName>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

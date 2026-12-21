@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net7.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <RollForward>Major</RollForward>
+    <CoreDir Condition="'$(CoreDir)' == ''">$(MSBuildThisFileDirectory)../../out/win/core</CoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Uses the Cpp2IL that ships inside BepInEx/core, so no separate download is needed. -->
+    <Reference Include="$(CoreDir)/Cpp2IL.Core.dll;$(CoreDir)/LibCpp2IL.dll;$(CoreDir)/AssetRipper.Primitives.dll;$(CoreDir)/AssetRipper.CIL.dll;$(CoreDir)/AsmResolver*.dll;$(CoreDir)/Iced.dll;$(CoreDir)/Disarm.dll;$(CoreDir)/Gee.External.Capstone.dll;$(CoreDir)/StableNameDotNet.dll;$(CoreDir)/WasmDisassembler.dll" />
+  </ItemGroup>
+</Project>

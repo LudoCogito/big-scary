@@ -1,0 +1,51 @@
+--- a/src/os_unix.c	2025-09-27 22:11:36
++++ b/src/os_unix.c	2026-12-19 11:42:04
+@@ -44,6 +44,7 @@
+ #ifdef __APPLE__
+ #include <stdlib.h>
+ #include <mach/mach.h>
++#include <libkern/OSCacheControl.h>
+ #endif
+ #include "funchook_internal.h"
+ 
+@@ -362,6 +363,26 @@
+     mstate->addr = (void*)saddr;
+     mstate->size = len + (size_t)start - saddr;
+     mstate->size = ROUND_UP(mstate->size, page_size);
++#ifdef __APPLE__
++    /* Signed, file-backed text cannot be made writable with mprotect, and patches made
++     * through other routes are ignored by Rosetta. A copy-on-write vm_protect works for both. */
++    {
++        /* Keep the page executable while writing so other threads running code in it do not fault. */
++        kern_return_t kr = vm_protect(mach_task_self(), (vm_address_t)mstate->addr, mstate->size, 0,
++                                      VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE | VM_PROT_COPY);
++        if (kr != KERN_SUCCESS) {
++            funchook_log(funchook, "  vm_protect rwx copy failed kr=%d, trying rw copy\n", (int)kr);
++            kr = vm_protect(mach_task_self(), (vm_address_t)mstate->addr, mstate->size, 0,
++                            VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY);
++        }
++        if (kr == KERN_SUCCESS) {
++            funchook_log(funchook, "  unprotect memory %p (size=%"PRIuPTR", vm_protect copy) <- %p (size=%"PRIuPTR")\n",
++                         mstate->addr, mstate->size, start, len);
++            return 0;
++        }
++        funchook_log(funchook, "  vm_protect copy failed kr=%d, falling back to mprotect\n", (int)kr);
++    }
++#endif
+     rv = mprotect(mstate->addr, mstate->size, prot);
+     if (rv == 0) {
+         funchook_log(funchook, "  unprotect memory %p (size=%"PRIuPTR", prot=read,write%s) <- %p (size=%"PRIuPTR")\n",
+@@ -387,6 +408,13 @@
+ {
+     char errbuf[128];
+     int rv = mprotect(mstate->addr, mstate->size, PROT_READ | PROT_EXEC);
++#ifdef __APPLE__
++    if (rv != 0) {
++        rv = vm_protect(mach_task_self(), (vm_address_t)mstate->addr, mstate->size, 0,
++                        VM_PROT_READ | VM_PROT_EXECUTE) == KERN_SUCCESS ? 0 : -1;
++    }
++    sys_icache_invalidate(mstate->addr, mstate->size);
++#endif
+ 
+     if (rv == 0) {
+         funchook_log(funchook, "  protect memory %p (size=%"PRIuPTR", prot=read,exec)\n",

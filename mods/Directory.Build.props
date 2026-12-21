@@ -1,0 +1,57 @@
+<Project>
+
+  <!-- Shared by every mod under mods/. Adapted from the MIT-licensed
+       dougwithseismic/bigwalk-mods template. -->
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0436</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <!-- Build against the loader and interop files copied from a game install into
+       out/win (see the modding-big-walk skill, "Set up from scratch"). Override with /p:RefRoot=... -->
+  <PropertyGroup>
+    <RefRoot Condition="'$(RefRoot)' == ''">$(MSBuildThisFileDirectory)../out/win</RefRoot>
+    <BepInExCore>$(RefRoot)/core</BepInExCore>
+    <Interop>$(RefRoot)/interop</Interop>
+  </PropertyGroup>
+
+  <ItemGroup Label="BepInEx">
+    <Reference Include="BepInEx.Core"><HintPath>$(BepInExCore)/BepInEx.Core.dll</HintPath></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(BepInExCore)/BepInEx.Unity.IL2CPP.dll</HintPath></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(BepInExCore)/Il2CppInterop.Runtime.dll</HintPath></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(BepInExCore)/Il2CppInterop.Common.dll</HintPath></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)/0Harmony.dll</HintPath></Reference>
+  </ItemGroup>
+
+  <ItemGroup Label="Unity">
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(Interop)/Il2Cppmscorlib.dll</HintPath></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Interop)/UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Interop)/UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Interop)/UnityEngine.IMGUIModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Interop)/UnityEngine.InputLegacyModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Interop)/UnityEngine.PhysicsModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(Interop)/UnityEngine.AudioModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Interop)/UnityEngine.UI.dll</HintPath></Reference>
+  </ItemGroup>
+
+  <ItemGroup Label="Game">
+    <Reference Include="Assembly-CSharp"><HintPath>$(Interop)/Assembly-CSharp.dll</HintPath></Reference>
+    <Reference Include="Mirror"><HintPath>$(Interop)/Mirror.dll</HintPath></Reference>
+    <Reference Include="AudioSystem"><HintPath>$(Interop)/AudioSystem.dll</HintPath></Reference>
+    <Reference Include="Enviro3.Runtime"><HintPath>$(Interop)/Enviro3.Runtime.dll</HintPath></Reference>
+    <Reference Include="Rewired_Core"><HintPath>$(Interop)/Rewired_Core.dll</HintPath></Reference>
+    <Reference Include="DissonanceVoip"><HintPath>$(Interop)/DissonanceVoip.dll</HintPath></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Never copy game or loader assemblies into the output; BepInEx supplies them. -->
+    <Reference Update="@(Reference)"><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>
