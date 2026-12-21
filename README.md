@@ -8,9 +8,31 @@ session and come for you, one at a time. A black one that runs you down, a blue 
 walks at you backwards flailing its arms, a yellow one that repeats what you say, a red one
 that only moves when nobody is looking, and a green giant.
 
-**To play it**, see [release/BigScaryHunter-0.14.0/README.md](release/BigScaryHunter-0.14.0/README.md).
-Everyone in the session needs the mod. Windows and Linux (Proton) only. It has had little
-testing with more than one player.
+Everyone in the session needs the mod, at the same version. Windows and Linux/Steam Deck
+(Proton) only; it does not work on the Mac version. It has had little testing with more
+than one player.
+
+## Install
+
+**Download:** [BigScaryHunter-0.14.0.zip](https://github.com/LudoCogito/big-scary/releases/download/v0.14.0/BigScaryHunter-0.14.0.zip)
+(all versions are on the [releases page](https://github.com/LudoCogito/big-scary/releases)).
+
+1. Download **BepInEx 6, build 794, "Unity.IL2CPP-win-x64"** from
+   <https://builds.bepinex.dev/projects/bepinex_be>. Linux and Steam Deck players take the
+   same Windows build.
+2. In Steam, right-click Big Walk → Manage → Browse local files. Unzip BepInEx there, so
+   that `winhttp.dll` sits next to `Big Walk.exe`.
+3. Unzip the mod into the same folder. `BigScary.Hunter.dll` must end up in `BepInEx/plugins/`.
+4. **Linux / Steam Deck only:** in Steam, right-click Big Walk → Properties → Launch
+   options, and enter `WINEDLLOVERRIDES="winhttp=n,b" %command%`
+5. Start the game. The first start takes a few minutes and needs an internet connection.
+   A console window opening next to the game is normal.
+
+To check it loaded, open `BepInEx/LogOutput.log` and look for `Loaded version 0.14.0`.
+To remove the mod, delete `BepInEx/plugins/BigScary.Hunter.dll`.
+
+The hunters, how to get rid of each, the host's test keys and the settings are described in
+the [player README](release/BigScaryHunter-0.14.0/README.md), which is also inside the zip.
 
 ## What is in here
 
